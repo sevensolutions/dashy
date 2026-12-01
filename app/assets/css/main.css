@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by the `dark` class on <html> (set by @nuxtjs/color-mode). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  color-scheme: light;
+  background-color: var(--color-slate-50);
+}
+
+html.dark {
+  color-scheme: dark;
+  background-color: var(--color-slate-950);
+}
+
+/* Tailwind v4 resets buttons to `cursor: default`; restore the pointer. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="tab"],
+  select,
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+  }
+}

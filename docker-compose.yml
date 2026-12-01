@@ -1,0 +1,12 @@
+services:
+  dashy:
+    build: .
+    container_name: dashy
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      NUXT_DATA_FILE: /app/data/dashboard.json
+      NUXT_STATUS_INTERVAL: "60"
