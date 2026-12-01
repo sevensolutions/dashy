@@ -14,7 +14,8 @@ const form = reactive({
   description: '',
   iconType: 'lucide' as AppIconType | 'none',
   lucide: '',
-  iconUrl: '',
+  imageId: '',
+  imageUrl: '',
   statusCheck: true,
   checkMethod: 'HEAD' as CheckMethod,
 });
@@ -26,32 +27,75 @@ watch(open, (isOpen) => {
     return;
   const a = props.app;
   Object.assign(form, {
-    groupId: a?.groupId ?? props.defaultGroupId ?? props.groups[0]?.id ?? '',
+    groupId: a?.groupId || props.defaultGroupId || props.groups[0]?.id || '',
     name: a?.name ?? '',
     url: a?.url ?? '',
     description: a?.description ?? '',
     iconType: a?.icon?.type ?? (a ? 'none' : 'lucide'),
     lucide: a?.icon?.type === 'lucide' ? a.icon.value : '',
-    iconUrl: a?.icon?.type === 'url' ? a.icon.value : '',
+    imageId: a?.icon?.type === 'image' ? a.icon.value : '',
+    imageUrl: '',
     statusCheck: a?.statusCheck ?? true,
     checkMethod: a?.checkMethod ?? 'HEAD',
   });
   error.value = '';
+  iconError.value = '';
 });
 
 const icon = computed<AppIconRef | null>(() => {
   if (form.iconType === 'lucide' && form.lucide.trim())
     return { type: 'lucide', value: form.lucide.trim() };
-  if (form.iconType === 'url' && form.iconUrl.trim())
-    return { type: 'url', value: form.iconUrl.trim() };
+  if (form.iconType === 'image' && form.imageId)
+    return { type: 'image', value: form.imageId };
   return null;
 });
 
 const iconTabs: { value: AppIconType | 'none'; label: string }[] = [
   { value: 'lucide', label: 'Lucide' },
-  { value: 'url', label: 'Image URL' },
+  { value: 'image', label: 'Image' },
   { value: 'none', label: 'None' },
 ];
+
+// --- image icons: uploaded or downloaded by the server, then stored there ---
+const iconBusy = ref(false);
+const iconError = ref('');
+const fileInput = ref<HTMLInputElement>();
+
+async function storeIcon(request: () => Promise<{ id: string }>) {
+  iconBusy.value = true;
+  iconError.value = '';
+  try {
+    form.imageId = (await request()).id;
+  }
+  catch (err) {
+    iconError.value = errorMessage(err);
+  }
+  finally {
+    iconBusy.value = false;
+  }
+}
+
+function uploadIcon(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = ''; // allow picking the same file again
+  if (!file)
+    return;
+  const body = new FormData();
+  body.append('file', file);
+  return storeIcon(() => $fetch('/api/icons', { method: 'POST', body }));
+}
+
+function fetchIcon() {
+  const url = form.imageUrl.trim();
+  if (!url)
+    return;
+  return storeIcon(async () => {
+    const result = await $fetch<{ id: string }>('/api/icons/fetch', { method: 'POST', body: { url } });
+    form.imageUrl = '';
+    return result;
+  });
+}
 
 async function onSubmit() {
   busy.value = true;
@@ -174,13 +218,59 @@ async function onSubmit() {
                 >lucide.dev/icons</a>
               </p>
             </template>
-            <input
-              v-else-if="form.iconType === 'url'"
-              v-model="form.iconUrl"
-              class="input"
-              type="url"
-              placeholder="https://…/logo.png"
-            >
+            <template v-else-if="form.iconType === 'image'">
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  :disabled="iconBusy"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                  @click="fileInput?.click()"
+                >
+                  <Icon
+                    name="lucide:upload"
+                    class="size-4"
+                  />
+                  {{ form.imageId ? 'Replace file…' : 'Upload file…' }}
+                </button>
+                <input
+                  ref="fileInput"
+                  type="file"
+                  accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,.ico,.svg"
+                  class="hidden"
+                  @change="uploadIcon"
+                >
+                <span class="text-xs text-slate-500 dark:text-slate-400">or</span>
+              </div>
+              <div class="flex gap-2">
+                <input
+                  v-model="form.imageUrl"
+                  class="input"
+                  type="url"
+                  placeholder="https://…/logo.svg"
+                  @keydown.enter.prevent="fetchIcon"
+                >
+                <button
+                  type="button"
+                  :disabled="iconBusy || !form.imageUrl.trim()"
+                  class="shrink-0 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                  @click="fetchIcon"
+                >
+                  {{ iconBusy ? '…' : 'Fetch' }}
+                </button>
+              </div>
+              <p
+                v-if="iconError"
+                class="text-xs text-red-600 dark:text-red-400"
+              >
+                {{ iconError }}
+              </p>
+              <p
+                v-else
+                class="text-xs text-slate-500 dark:text-slate-400"
+              >
+                PNG, JPEG, GIF, WebP, AVIF, ICO or SVG, max 1 MB. URLs are downloaded once and stored on the server.
+              </p>
+            </template>
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ const TIMEOUT_MS = 5000;
 
 // Homelab services often use self-signed certificates. This agent is used
 // only for status probes, never for anything else.
-const insecureAgent = new https.Agent({ rejectUnauthorized: false, keepAlive: false });
+export const insecureHttpsAgent = new https.Agent({ rejectUnauthorized: false, keepAlive: false });
 
 function probe(url: string, method: 'HEAD' | 'GET'): Promise<number> {
   return new Promise((resolvePromise, reject) => {
@@ -17,7 +17,7 @@ function probe(url: string, method: 'HEAD' | 'GET'): Promise<number> {
       {
         method,
         timeout: TIMEOUT_MS,
-        agent: target.protocol === 'https:' ? insecureAgent : undefined,
+        agent: target.protocol === 'https:' ? insecureHttpsAgent : undefined,
         headers: { 'user-agent': 'dashy-status-check' },
       },
       (res) => {

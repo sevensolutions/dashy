@@ -1,6 +1,7 @@
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')!;
   const input = await validateBody(event, appInput);
+  await assertIconExists(input.icon);
   const app = await updateData((data) => {
     const app = data.apps.find(a => a.id === id) ?? notFound('App');
     if (!data.groups.some(g => g.id === input.groupId))

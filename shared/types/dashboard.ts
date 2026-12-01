@@ -4,7 +4,8 @@ export interface Group {
   order: number;
 }
 
-export type AppIconType = 'lucide' | 'url';
+/** `image` values are ids of icons stored on the server, served at /icons/<id>. */
+export type AppIconType = 'lucide' | 'image';
 
 export interface AppIconRef {
   type: AppIconType;

@@ -19,8 +19,8 @@ const box = computed(() => (props.size === 'sm' ? 'size-8 text-sm' : 'size-11 te
       class="size-3/5"
     />
     <img
-      v-else-if="icon?.type === 'url' && icon.value && !failed"
-      :src="icon.value"
+      v-else-if="icon?.type === 'image' && icon.value && !failed"
+      :src="`/icons/${icon.value}`"
       :alt="name"
       class="size-4/5 object-contain"
       loading="lazy"

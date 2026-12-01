@@ -1,5 +1,6 @@
 export default defineEventHandler(async (event) => {
   const input = await validateBody(event, appInput);
+  await assertIconExists(input.icon);
   const app = await updateData((data) => {
     if (!data.groups.some(g => g.id === input.groupId))
       notFound('Group');

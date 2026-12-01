@@ -5,7 +5,7 @@ const name = z.string().trim().min(1, 'Name is required').max(100);
 
 export const groupInput = z.object({ name });
 
-const httpUrl = z
+export const httpUrl = z
   .string()
   .trim()
   .url('Must be a valid URL')
@@ -17,7 +17,7 @@ const icon = z
       type: z.literal('lucide'),
       value: z.string().trim().regex(/^[a-z0-9-]+$/, 'Lucide icon names are lowercase, e.g. "server"'),
     }),
-    z.object({ type: z.literal('url'), value: httpUrl }),
+    z.object({ type: z.literal('image'), value: z.string().regex(ICON_ID_RE, 'Invalid icon id') }),
   ])
   .optional()
   .nullable();
@@ -31,6 +31,8 @@ export const appInput = z.object({
   statusCheck: z.boolean().default(true),
   checkMethod: z.enum(['HEAD', 'GET']).default('HEAD'),
 });
+
+export const iconFetchInput = z.object({ url: httpUrl });
 
 export const orderInput = z.object({
   groups: z.array(z.string()).optional(),
@@ -49,6 +51,12 @@ export async function validateBody<T extends z.ZodType>(event: H3Event, schema: 
     });
   }
   return result.data;
+}
+
+/** Reject image icons whose file isn't on the server (e.g. a hand-written id). */
+export async function assertIconExists(icon: { type: string; value: string } | null | undefined) {
+  if (icon?.type === 'image' && !(await iconExists(icon.value)))
+    throw createError({ statusCode: 400, statusMessage: 'Icon not found. Upload it again.' });
 }
 
 export function notFound(what: string): never {

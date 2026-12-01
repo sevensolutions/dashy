@@ -5,7 +5,8 @@ A small self-hosted start page for your network services, built with Nuxt 4 and 
 - Groups and apps can be created, edited, reordered and deleted in the UI (click **Edit**)
 - Data is stored in a single JSON file (`data/dashboard.json`), written atomically
 - Server-side status checks show green/red dots and accept self-signed certificates
-- Icons can be a [Lucide](https://lucide.dev/icons) icon name (bundled, works offline) or an image URL
+- Icons can be a [Lucide](https://lucide.dev/icons) icon name (bundled, works offline) or an image that is
+  uploaded or downloaded from a URL once and served by Dashy (`data/icons/`), so browsers never load external images
 - No authentication: run it on your LAN only
 
 ## Development
@@ -24,7 +25,8 @@ Requires Node 22.21+ or 24.11+.
 docker compose up -d --build   # http://<host>:3000
 ```
 
-Data is stored in `./data/dashboard.json` on the host.
+Data is stored in `./data/` on the host: `dashboard.json` plus uploaded icons in `icons/`.
+The container runs as uid 1000, so that folder must be writable by it (`sudo chown -R 1000:1000 ./data`).
 
 ## CI
 
@@ -57,7 +59,10 @@ To deploy from the registry, replace `build: .` in `docker-compose.yml` with
 | `GET /api/dashboard` | – |
 | `POST /api/groups`, `PUT /api/groups/:id` | `{ name }` |
 | `DELETE /api/groups/:id` | – (also deletes the group's apps) |
-| `POST /api/apps`, `PUT /api/apps/:id` | `{ groupId, name, url, description?, icon?: { type: 'lucide'\|'url', value }, statusCheck, checkMethod?: 'HEAD'\|'GET' }` |
+| `POST /api/apps`, `PUT /api/apps/:id` | `{ groupId, name, url, description?, icon?: { type: 'lucide'\|'image', value }, statusCheck, checkMethod?: 'HEAD'\|'GET' }` |
 | `DELETE /api/apps/:id` | – |
 | `PUT /api/order` | `{ groups?: string[], apps?: { [groupId]: string[] } }` |
 | `GET /api/status` | – |
+| `POST /api/icons` | multipart form, field `file` (max 1 MB) → `{ id }` |
+| `POST /api/icons/fetch` | `{ url }` → downloads the image → `{ id }` |
+| `GET /icons/:id` | serves a stored icon |
