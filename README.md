@@ -44,6 +44,18 @@ Required repository secrets: `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`.
 To deploy from the registry, replace `build: .` in `docker-compose.yml` with
 `image: docker.sevencloud.io/dashy:latest`.
 
+## Security
+
+- No authentication. Anyone who can reach Dashy can edit it, so keep it on your LAN.
+- Strict Content Security Policy via `nuxt-security`: scripts only from Dashy itself (nonce-based),
+  images only from Dashy (`'self'` and `data:`), no framing. HSTS and `upgrade-insecure-requests`
+  are off so Dashy keeps working over plain http.
+- Requests that change data are rejected when a browser marks them as coming from another
+  website (CSRF protection, `server/middleware/same-origin.ts`). CLI clients without browser
+  headers still work.
+- No CORS headers, so other websites can't read the dashboard through your browser.
+- Stored SVG icons are served with a sandboxing CSP, so they can't run scripts.
+
 ## Configuration
 
 | Env var | Default | Description |

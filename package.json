@@ -26,6 +26,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
+    "nuxt-security": "^2.5.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"
