@@ -11,6 +11,8 @@ export interface AppIconRef {
   value: string;
 }
 
+export type CheckMethod = 'HEAD' | 'GET';
+
 export interface App {
   id: string;
   groupId: string;
@@ -20,6 +22,8 @@ export interface App {
   icon?: AppIconRef;
   order: number;
   statusCheck: boolean;
+  /** HTTP method for the status check. HEAD falls back to GET on 405/501. */
+  checkMethod: CheckMethod;
 }
 
 export interface DashboardData {

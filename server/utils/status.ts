@@ -39,8 +39,9 @@ export async function checkApp(app: App): Promise<void> {
   const start = Date.now();
   let status: AppStatus;
   try {
-    let code = await probe(app.url, 'HEAD');
-    if (code === 405 || code === 501)
+    let code = await probe(app.url, app.checkMethod);
+    // Some servers don't implement HEAD; retry those with GET
+    if (app.checkMethod === 'HEAD' && (code === 405 || code === 501))
       code = await probe(app.url, 'GET');
     status = { up: code > 0 && code < 500, code, ms: Date.now() - start, checkedAt: new Date().toISOString() };
   }

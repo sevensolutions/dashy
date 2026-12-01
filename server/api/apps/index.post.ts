@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
       description: input.description || undefined,
       icon: input.icon ?? undefined,
       statusCheck: input.statusCheck,
+      checkMethod: input.checkMethod,
       order: data.apps.filter(a => a.groupId === input.groupId).length,
     };
     data.apps.push(app);

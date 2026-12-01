@@ -57,7 +57,7 @@ To deploy from the registry, replace `build: .` in `docker-compose.yml` with
 | `GET /api/dashboard` | – |
 | `POST /api/groups`, `PUT /api/groups/:id` | `{ name }` |
 | `DELETE /api/groups/:id` | – (also deletes the group's apps) |
-| `POST /api/apps`, `PUT /api/apps/:id` | `{ groupId, name, url, description?, icon?: { type: 'lucide'\|'url', value }, statusCheck }` |
+| `POST /api/apps`, `PUT /api/apps/:id` | `{ groupId, name, url, description?, icon?: { type: 'lucide'\|'url', value }, statusCheck, checkMethod?: 'HEAD'\|'GET' }` |
 | `DELETE /api/apps/:id` | – |
 | `PUT /api/order` | `{ groups?: string[], apps?: { [groupId]: string[] } }` |
 | `GET /api/status` | – |

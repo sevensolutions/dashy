@@ -16,6 +16,7 @@ const form = reactive({
   lucide: '',
   iconUrl: '',
   statusCheck: true,
+  checkMethod: 'HEAD' as CheckMethod,
 });
 const error = ref('');
 const busy = ref(false);
@@ -33,6 +34,7 @@ watch(open, (isOpen) => {
     lucide: a?.icon?.type === 'lucide' ? a.icon.value : '',
     iconUrl: a?.icon?.type === 'url' ? a.icon.value : '',
     statusCheck: a?.statusCheck ?? true,
+    checkMethod: a?.checkMethod ?? 'HEAD',
   });
   error.value = '';
 });
@@ -62,6 +64,7 @@ async function onSubmit() {
       description: form.description,
       icon: icon.value,
       statusCheck: form.statusCheck,
+      checkMethod: form.checkMethod,
     });
     open.value = false;
   }
@@ -190,6 +193,39 @@ async function onSubmit() {
         >
         Check whether this app is online
       </label>
+
+      <div
+        v-if="form.statusCheck"
+        class="flex items-center gap-3 pl-6"
+      >
+        <span class="text-sm text-slate-700 dark:text-slate-300">Request method</span>
+        <div
+          class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800"
+          role="radiogroup"
+          aria-label="Status check request method"
+        >
+          <button
+            v-for="m in (['HEAD', 'GET'] as const)"
+            :key="m"
+            type="button"
+            role="radio"
+            :aria-checked="form.checkMethod === m"
+            class="rounded-md px-3 py-1 font-mono text-xs font-medium"
+            :class="form.checkMethod === m
+              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
+            @click="form.checkMethod = m"
+          >
+            {{ m }}
+          </button>
+        </div>
+      </div>
+      <p
+        v-if="form.statusCheck"
+        class="-mt-2 pl-6 text-xs text-slate-500 dark:text-slate-400"
+      >
+        HEAD is lighter. Use GET if the app rejects HEAD requests.
+      </p>
 
       <FormActions
         :submit-label="app ? 'Save' : 'Create'"

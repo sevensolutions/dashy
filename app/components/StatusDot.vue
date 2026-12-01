@@ -21,19 +21,27 @@ const title = computed(() => {
 </script>
 
 <template>
+  <!-- z-10 lifts the dot above the tile's full-size link overlay so it can be hovered. -->
   <span
-    class="relative flex size-2.5"
-    :title="title"
+    class="group/dot relative z-10 -m-1.5 flex p-1.5"
     :aria-label="title"
     role="img"
   >
+    <span class="relative flex size-2.5">
+      <span
+        v-if="enabled && status?.up"
+        class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-40"
+      />
+      <span
+        class="relative inline-flex size-2.5 rounded-full"
+        :class="color"
+      />
+    </span>
     <span
-      v-if="enabled && status?.up"
-      class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-40"
-    />
-    <span
-      class="relative inline-flex size-2.5 rounded-full"
-      :class="color"
-    />
+      aria-hidden="true"
+      class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 rounded-md bg-slate-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover/dot:opacity-100 dark:bg-slate-700"
+    >
+      {{ title }}
+    </span>
   </span>
 </template>

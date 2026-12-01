@@ -24,6 +24,7 @@ function seed(): DashboardData {
         icon: { type: 'lucide', value: 'router' },
         order: 0,
         statusCheck: true,
+        checkMethod: 'HEAD',
       },
     ],
   };
@@ -46,7 +47,8 @@ async function load(): Promise<DashboardData> {
     cache = {
       version: 1,
       groups: Array.isArray(parsed.groups) ? parsed.groups : [],
-      apps: Array.isArray(parsed.apps) ? parsed.apps : [],
+      // Apps saved before checkMethod existed default to HEAD
+      apps: (Array.isArray(parsed.apps) ? parsed.apps : []).map(a => ({ ...a, checkMethod: a.checkMethod ?? 'HEAD' })),
     };
   }
   catch (err) {

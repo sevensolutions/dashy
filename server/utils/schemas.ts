@@ -29,6 +29,7 @@ export const appInput = z.object({
   description: z.string().trim().max(300).optional().nullable(),
   icon,
   statusCheck: z.boolean().default(true),
+  checkMethod: z.enum(['HEAD', 'GET']).default('HEAD'),
 });
 
 export const orderInput = z.object({

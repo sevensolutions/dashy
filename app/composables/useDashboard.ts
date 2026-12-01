@@ -5,6 +5,7 @@ export interface AppForm {
   description?: string;
   icon?: AppIconRef | null;
   statusCheck: boolean;
+  checkMethod: CheckMethod;
 }
 
 interface FetchErrorLike {

@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
     app.description = input.description || undefined;
     app.icon = input.icon ?? undefined;
     app.statusCheck = input.statusCheck;
+    app.checkMethod = input.checkMethod;
     return app;
   });
   clearStatus(app.id); // URL or check setting may have changed
